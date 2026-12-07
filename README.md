@@ -150,28 +150,28 @@ Do not put the key in the frontend or commit it. The model can be selected with
 
 ```
 ecoloop-nexus/
-â”œâ”€â”€ backend/          Spring Boot API
-â”‚   â””â”€â”€ src/main/java/com/ecoloop/nexus/
-â”‚       â”œâ”€â”€ admin/        admin endpoints, vendor approval, seeding
-â”‚       â”œâ”€â”€ auth/         unified login
-â”‚       â”œâ”€â”€ booking/      booking lifecycle
-â”‚       â”œâ”€â”€ category/     waste categories
-â”‚       â”œâ”€â”€ citizen/      citizen accounts and profiles
-â”‚       â”œâ”€â”€ collection/   what a vendor actually collected
-â”‚       â”œâ”€â”€ common/       shared enums, JWT filter and utilities
-â”‚       â”œâ”€â”€ config/       security config, global exception handling
-â”‚       â”œâ”€â”€ payment/      payment API (see note below)
-â”‚       â”œâ”€â”€ report/       admin analytics
-â”‚       â””â”€â”€ vendor/       vendor accounts and assigned work
-â”œâ”€â”€ frontend/         React application
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ api/          axios instances with JWT interceptors
-â”‚       â”œâ”€â”€ components/   shared UI
-â”‚       â”œâ”€â”€ hooks/        data fetching, count-up animation
-â”‚       â”œâ”€â”€ lib/          impact calculations
-â”‚       â””â”€â”€ pages/        one file per screen, grouped by role
-â”œâ”€â”€ database/         schema and seed data
-â””â”€â”€ docs/             architecture, API, database, setup
+|-- backend/          Spring Boot API
+|   `-- src/main/java/com/ecoloop/nexus/
+|       |-- admin/        admin endpoints, vendor approval, seeding
+|       |-- auth/         unified login
+|       |-- booking/      booking lifecycle
+|       |-- category/     waste categories
+|       |-- citizen/      citizen accounts and profiles
+|       |-- collection/   what a vendor actually collected
+|       |-- common/       shared enums, JWT filter and utilities
+|       |-- config/       security config, global exception handling
+|       |-- payment/      payment API (see note below)
+|       |-- report/       admin analytics
+|       `-- vendor/       vendor accounts and assigned work
+|-- frontend/         React application
+|   `-- src/
+|       |-- api/          axios instances with JWT interceptors
+|       |-- components/   shared UI
+|       |-- hooks/        data fetching, count-up animation
+|       |-- lib/          impact calculations
+|       `-- pages/        one file per screen, grouped by role
+|-- database/         schema and seed data
+`-- docs/             architecture, API, database, setup
 ```
 
 ---
