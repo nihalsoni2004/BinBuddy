@@ -1,0 +1,27 @@
+Questions to show in your demo
+Citizen
+- “Summarize my pickups and payments this month.”
+- “How much waste was actually collected from my completed pickups?”
+- “How much have I paid, and which pickups are unpaid?”
+- “I have batteries, an old phone, and food scraps. How should I separate them, and which categories should I book?”
+Vendor
+- “What was my paid revenue in December 2026?”
+- “How many of my assigned bookings are still open?”
+- “Which waste category appears most in my jobs?”
+- “Compare the quantity booked with the actual weight I collected.”
+Admin
+- “What was total paid revenue in December 2026?”
+- “Summarize bookings by status and point out the backlog.”
+- “Which waste categories have the most bookings?”
+- “Compare vendor workload and paid revenue.”
+
+
+cd F:\Downloads\ecoloop-nexus-main\backend
+.\mvnw.cmd spring-boot:run
+
+
+cd F:\Downloads\ecoloop-nexus-main\frontend
+npm run dev
+
+cd F:\Downloads\ecoloop-nexus-main\scanner
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8090

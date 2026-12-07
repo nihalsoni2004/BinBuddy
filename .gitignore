@@ -1,0 +1,25 @@
+﻿# Dependencies and local environments
+node_modules/
+.venv/
+scanner/.venv/
+__pycache__/
+
+# Local secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Generated Java build output (may contain copied local configuration)
+target/
+
+# Editor and operating system files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+desktop.ini

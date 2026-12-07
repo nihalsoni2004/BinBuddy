@@ -1,0 +1,116 @@
+/* ==========================================================================
+   BinBuddy — responsive rules
+   Imported once from main.jsx.
+
+   SCOPE NOTE (important, and worth saying out loud at viva):
+   The admin module now handles its own breakpoints with Tailwind classes
+   (grid-cols-1 sm:grid-cols-2 lg:grid-cols-4, and so on), which is the correct
+   place for them. What remains in this file is a compatibility shim for the
+   pages that still use inline style objects — inline styles cannot contain
+   media queries, so the only way to override them at small widths is an
+   attribute selector plus !important.
+
+   These selectors match on a fragment of the style attribute, which makes them
+   brittle: change "repeat(4, 1fr)" to "repeat(4,1fr)" in a component and the
+   matching rule silently stops applying. They are a stopgap, not a pattern to
+   copy. Each block below is labelled with the file that still needs it, so the
+   rule can be deleted the moment that page moves to Tailwind classes.
+   ========================================================================== */
+
+
+/* ---------- Tablet and below ---------- */
+@media (max-width: 1024px) {
+
+  /* Two-column splits collapse to one.
+     Still needed by: citizen/CitizenDashboard, citizen/CitizenProfile,
+     ReportsPage, vendor/RequestDetail, vendor/VendorProfile */
+  div[style*="1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Four-up stat grid becomes two-up.
+     Still needed by: vendor/RequestDetail */
+  div[style*="repeat(4, 1fr)"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Safety net for any raw Tailwind grid that lacks its own breakpoints.
+     AdminUI's StatGrid no longer relies on this. */
+  .grid.grid-cols-3,
+  .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+}
+
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+
+  /* Everything stacks. Still needed by: vendor/RequestDetail */
+  div[style*="repeat(4, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .grid.grid-cols-2,
+  .grid.grid-cols-3,
+  .grid.grid-cols-4 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* The assign control stays on one line rather than wrapping mid-word */
+  table td select {
+    min-width: 130px;
+  }
+
+  /* The admin sidebar rules that used to live here — shrinking aside.w-64 to a
+     68px icon rail and hiding every label with !important — have been removed.
+     The sidebar is now a proper slide-over drawer (see AdminLayout), so the
+     overrides were both redundant and actively wrong: they would have squashed
+     the open drawer. Page padding is likewise handled by real Tailwind
+     breakpoints (p-4 sm:p-6 lg:p-8) rather than a blanket .p-8 override. */
+
+  /* Quick action buttons stack neatly */
+  div[style*="flex-wrap: wrap"] button {
+    flex: 1 1 100% !important;
+  }
+}
+
+
+/* ---------- Always ---------- */
+
+/* Never let a page scroll sideways */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Images and inputs behave inside their containers */
+img, input, select, textarea {
+  max-width: 100%;
+}
+
+
+/* ---------- Flexbox overflow fix ---------- */
+
+/* A flex child defaults to min-width:auto and refuses to shrink below its
+   content width. Without this, a wide table forces the whole layout to
+   overflow instead of letting the table scroll inside its own card. */
+main.flex-1 {
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+}
+
+/* The page wrapper inside main also needs permission to shrink */
+main.flex-1 > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Now the card can actually scroll its own table.
+   AdminUI's <Card> sets min-w-0 and overflow-x-auto itself; this covers the
+   pages that build cards by hand. */
+main.flex-1 .card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}

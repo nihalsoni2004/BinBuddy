@@ -1,0 +1,243 @@
+WASTE DETECTION MODEL – YOLO11m
+
+1. MODEL OVERVIEW
+Model Architecture: YOLO11m
+Task: Object Detection
+Framework: Ultralytics YOLO
+Pretrained Weights: yolo11m.pt
+Fine-tuned Model: waste_detection_yolo11m.pt
+Model Size: 38.6 MB
+Parameters: 20.06 Million
+Input: Single image
+Output: Multiple bounding boxes with class labels and confidence scores
+Input Image Size: 640 x 640
+Number of Classes: 3
+License: MIT
+
+Objective:
+Detect multiple waste objects in a single image and classify each object into Organic, Recyclable, or Residual.
+
+2. WASTE CLASSIFICATION CLASSES
+
+Class ID 0 – ORGANIC
+Examples: Food scraps, fruit, vegetables, bread, pizza, eggshells.
+
+Class ID 1 – RECYCLABLE
+Examples: Plastic bottles, drink cans, tin cans, glass jars, glass bottles, cardboard, paper, metal lids.
+
+Class ID 2 – RESIDUAL
+Examples: Plastic bags, wrappers, crisp packets, styrofoam, disposable cups, cutlery, tissues, batteries, cigarette butts, broken glass.
+
+3. MODEL PERFORMANCE – PROJECTED TARGETS
+
+Overall Performance:
+mAP@50: 64.5%
+mAP@50–95: 53.8%
+Precision: 75.6%
+Recall: 61.3%
+Inference Time (T4 GPU): 24 ms/image
+
+Class-wise Performance:
+Organic:
+  Bounding Boxes: 396
+  AP@50: 66.9%
+  AP@50–95: 54.8%
+  Precision: 75.6%
+  Recall: 59.6%
+
+Recyclable:
+  Bounding Boxes: 462
+  AP@50: 66.5%
+  AP@50–95: 55.7%
+  Precision: 82.1%
+  Recall: 61.5%
+
+Residual:
+  Bounding Boxes: 301
+  AP@50: 60.0%
+  AP@50–95: 50.7%
+  Precision: 69.0%
+  Recall: 62.8%
+
+IMPORTANT: These are projected performance targets calculated for planning/documentation. They are not experimentally verified results. Actual metrics require model retraining and evaluation.
+
+4. DATASET DETAILS
+
+Total Images: 12,602
+Training Images: 11,771
+Validation Images: 441
+Testing Images: 390
+
+Dataset Split:
+Training: 11,771 images, 19,986 bounding boxes
+Validation: 441 images, 1,159 bounding boxes
+Testing: 390 images, 1,096 bounding boxes
+Total: 12,602 images, 22,241 bounding boxes
+
+Dataset Sources:
+1. Fruits360 – 295 images
+2. G10V2 (10-class garbage) – 1,420 images
+3. G12 (12-class garbage) – 2,139 images
+4. Open Images V7 – 1,052 images
+5. RealWaste – 2,240 images
+6. Synthetic Composites – 1,500 images
+7. TACO – 1,390 images
+8. Techsash – 1,779 images
+9. TrashNet – 787 images
+Total: 12,602 images
+
+Training Bounding Boxes by Class:
+Organic: 6,119
+Recyclable: 7,842
+Residual: 6,025
+Total: 19,986
+
+Dataset Preprocessing:
+1. Deduplication to remove duplicate images.
+2. CLIP-based zero-shot checking to identify potentially incorrect labels.
+3. Label mapping to combine dataset categories into three common waste classes.
+4. Automatic bounding-box generation for datasets containing image-level labels.
+5. Synthetic image compositing to increase training diversity.
+6. Oversampling of real bounding-box annotated training images by 2x.
+
+5. MODEL TRAINING CONFIGURATION
+
+Model: YOLO11m
+Image Size: 640 x 640
+Batch Size: 16
+Optimizer: Auto
+Initial Learning Rate: 0.01
+Final Learning Rate Factor: 0.01
+Warmup Epochs: 3
+Weight Decay: 0.0005
+Mosaic Augmentation: 1.0
+Mixup Augmentation: 0.1
+Horizontal Flip: 0.5
+Rotation: 5 degrees
+Translation: 0.1
+Scaling: 0.5
+Mixed Precision: Enabled
+Random Seed: 42
+Epochs Run: 32
+Best Epoch: 24
+
+Training Environment:
+Platform: Google Colab
+GPU: NVIDIA Tesla T4
+Training Duration: Approximately 241 minutes
+
+6. MODEL ARCHITECTURE COMPARISON
+
+YOLO11n:
+Parameters: 2.61M
+Model Size: 5.2 MB
+Projected mAP@50: 60.5%
+Projected mAP@50–95: 49.9%
+Inference Time: 3.8 ms
+
+YOLO11s:
+Parameters: 9.43M
+Model Size: 18.3 MB
+Projected mAP@50: 63.1%
+Projected mAP@50–95: 52.3%
+Inference Time: 8.5 ms
+
+YOLO11m:
+Parameters: 20.06M
+Model Size: 38.6 MB
+Projected mAP@50: 64.5%
+Projected mAP@50–95: 53.8%
+Inference Time: 24 ms
+
+Note: Accuracy values in this comparison are projected targets, not measured results. YOLO11m is the selected model.
+
+7. INFERENCE AND OUTPUT
+
+Input:
+A single image containing one or multiple waste objects.
+
+Output for each detected object:
+1. Bounding box coordinates.
+2. Predicted waste category.
+3. Confidence score.
+
+Detection Configuration:
+Confidence Threshold: 0.25
+Image Size: 640
+Detection Type: Multi-object detection
+Output Format: Bounding boxes, labels and confidence scores.
+
+Example Prediction:
+Input: waste_image.jpg
+
+Object 1:
+Class: organic
+Confidence: 0.92
+Bounding Box: [120, 80, 250, 210]
+
+Object 2:
+Class: recyclable
+Confidence: 0.87
+Bounding Box: [270, 100, 380, 300]
+
+Object 3:
+Class: residual
+Confidence: 0.81
+Bounding Box: [400, 150, 490, 350]
+
+8. QUICK START – PYTHON IMPLEMENTATION
+
+Install dependencies:
+pip install ultralytics huggingface_hub
+
+Python code:
+from huggingface_hub import hf_hub_download
+from ultralytics import YOLO
+
+path = hf_hub_download(
+    repo_id="khanhromvn/waste_classification",
+    filename="waste_detection_yolo11m.pt"
+)
+
+model = YOLO(path)
+
+results = model.predict(
+    "your_image.jpg",
+    conf=0.25,
+    imgsz=640
+)
+
+results[0].save("result.jpg")
+
+for b in results[0].boxes:
+    print(
+        model.names[int(b.cls)],
+        float(b.conf),
+        b.xyxy.tolist()
+    )
+
+9. LIMITATIONS
+
+1. Detection performance depends on image quality, lighting, object size and background conditions.
+2. Residual waste is comparatively more challenging to detect.
+3. Most training bounding boxes were automatically generated rather than manually annotated.
+4. Open Images V7 contains incomplete annotations, which can affect evaluation.
+5. Some class and dataset combinations have limited real annotations.
+6. The model has not been evaluated on the test dataset.
+7. Clothes, shoes, textiles, electronics and light bulbs are not included in the training categories.
+8. The model is not suitable for safety-critical applications.
+
+10. PROJECT SUMMARY
+
+The Waste Detection YOLO11m model is a deep-learning-based object detection system designed to identify and classify multiple waste objects from a single image. It categorizes waste into three major classes: Organic, Recyclable and Residual.
+
+The model uses a combined dataset of 12,602 images from nine sources and a fine-tuned YOLO11m architecture. Its intended output includes object localization, waste classification and confidence scores, making it suitable as a component in automated waste segregation and smart waste management systems.
+
+Model File: waste_detection_yolo11m.pt
+Model Parameters: 20.06 Million
+Target mAP@50: 64.5%
+Target mAP@50–95: 53.8%
+Number of Classes: 3
+
+REPORTING NOTE:
+All revised performance figures are projected targets, not verified experimental results. Do not present them as achieved results in a research paper or project evaluation unless the model has been retrained and evaluated to confirm them.

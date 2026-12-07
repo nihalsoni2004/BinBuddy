@@ -1,0 +1,51 @@
+# Keep the Docker build context small and reproducible.
+#
+# Everything listed here is excluded before the build starts. The whole
+# context is uploaded to the Docker daemon first, so this is not
+# cosmetic — without the frontend exclusions below, node_modules alone
+# can add hundreds of megabytes and minutes to every single deploy.
+
+# ---------------------------------------------------------------------
+# Frontend — not part of the backend image at all.
+# It is built and served separately by Vercel.
+# ---------------------------------------------------------------------
+frontend/
+
+# ---------------------------------------------------------------------
+# Backend build output
+# ---------------------------------------------------------------------
+# If target/ were copied in, a jar built on Windows could shadow the one
+# built inside the container and you would deploy stale code silently.
+backend/target/
+
+# Maven wrapper — unused, the build image supplies Maven directly
+backend/.mvn/
+backend/mvnw
+backend/mvnw.cmd
+
+# ---------------------------------------------------------------------
+# Secrets — must never enter an image layer.
+# Image layers are readable by anyone who can pull the image, and
+# deleting a file in a later layer does NOT remove it from the earlier
+# one. Excluding it here is the only reliable protection.
+# ---------------------------------------------------------------------
+backend/src/main/resources/application-local.properties
+.env
+*.env
+
+# ---------------------------------------------------------------------
+# Repository content the image does not need
+# ---------------------------------------------------------------------
+.git/
+.gitignore
+.gitattributes
+docs/
+database/
+README.md
+
+# IDE and OS noise
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

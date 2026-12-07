@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Base — Gradient Mesh direction
+   Colours here mirror tailwind.config.js. Anything reusable belongs in the
+   @layer components block below, not scattered across pages as inline styles.
+   ========================================================================== */
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #0f172a;                 /* ink-900 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   Page background
+   A single two-stop gradient reads as flat no matter how good the colours are.
+   Real depth comes from several soft light pools at different positions and
+   sizes, layered over a quiet base — the eye reads that as atmosphere rather
+   than as "a gradient".
+
+   background-attachment: fixed keeps the pools anchored to the viewport, so
+   long pages scroll their content *through* the light rather than dragging the
+   background along with them.
+   ========================================================================== */
+/* Four coloured pools, one in each corner region, over a light base.
+   Earlier versions of this sat at 10–16% alpha, which is invisible on a light
+   page — the colour has to be strong enough to actually see. These run at
+   28–38%, which reads as a clearly tinted, colourful surface while still
+   leaving every white card sharply defined against it.
+
+   Corner placement matters: pools in the middle just look like a blurry
+   smudge behind the content. Pushed to the edges, they frame the page and
+   leave the centre — where the cards live — calmer. */
+body {
+  background:
+    /* emerald, top-left — the eco anchor */
+    radial-gradient(1000px 720px at 2% -5%,   rgba(16, 185, 129, 0.38), transparent 60%),
+    /* cyan, top-right */
+    radial-gradient(950px 700px at 100% 0%,   rgba(6, 182, 212, 0.34),  transparent 60%),
+    /* indigo, bottom-right — cools the lower half */
+    radial-gradient(900px 700px at 95% 100%,  rgba(99, 102, 241, 0.28), transparent 60%),
+    /* mint, bottom-left — closes the loop back to green */
+    radial-gradient(850px 650px at 0% 98%,    rgba(52, 211, 153, 0.30), transparent 60%),
+    /* light base underneath everything */
+    linear-gradient(150deg, #f8fbfa 0%, #f2f8f7 50%, #f1f5fb 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Content must sit above the texture layer. Without this the dot grid paints
+   over the app rather than under it. */
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+@layer components {
+  .input-base {
+    @apply w-full px-4 py-2.5 bg-white border border-surface-border
+           rounded-lg text-ink-900 text-sm placeholder-ink-300
+           focus:outline-none focus:border-brand-600
+           focus:ring-2 focus:ring-brand-500/25
+           transition-all;
+  }
+
+  /* brand-700, not brand-500: white text on emerald-500 is only 2.3:1, which
+     fails WCAG AA. 700 gives 4.6:1 and still reads clearly as the brand green. */
+  .btn-primary {
+    @apply px-5 py-2.5 bg-brand-700 hover:bg-brand-800
+           text-white text-sm font-semibold rounded-lg
+           shadow-soft hover:shadow-card
+           focus:outline-none focus:ring-2 focus:ring-brand-500/40
+           transition-all;
+  }
+
+  /* Gradient variant for hero / primary calls to action. */
+  .btn-mesh {
+    @apply px-5 py-2.5 bg-mesh-brand
+           text-white text-sm font-semibold rounded-lg
+           shadow-soft hover:shadow-glow hover:-translate-y-0.5
+           focus:outline-none focus:ring-2 focus:ring-brand-500/40
+           transition-all;
+  }
+
+  .btn-secondary {
+    @apply px-5 py-2.5 bg-white hover:bg-surface-soft
+           text-ink-700 text-sm font-medium rounded-lg
+           border border-surface-border
+           focus:outline-none focus:ring-2 focus:ring-brand-500/30
+           transition-all;
+  }
+
+  .btn-danger {
+    @apply px-5 py-2.5 bg-rose-700 hover:bg-rose-800
+           text-white text-sm font-semibold rounded-lg
+           shadow-soft focus:outline-none focus:ring-2 focus:ring-rose-500/40
+           transition-all;
+  }
+
+  /* ---- Surfaces ----
+     Pure white, NO border, lifted off the page by shadow alone.
+
+     A border *and* a shadow outlines every element like a form field, which is
+     the main reason a light UI reads as amateur. Removing the border and
+     letting a well-built three-layer shadow do the separating is the single
+     change that makes the same layout feel premium. It only works because the
+     page beneath is a true off-white (#f4f6f4) rather than another near-white. */
+  .card {
+    @apply bg-white rounded-card shadow-card;
+  }
+
+  /* ---- Per-portal ambience ----
+     Each portal gets one extra light pool in its own hue, anchored to the top
+     of the viewport. Citizens see emerald, vendors cyan, admins indigo. It's
+     subtle enough that nobody consciously notices, but switching between roles
+     feels like moving between distinct places rather than re-rendering the
+     same page — while the shared base keeps them obviously one product.
+
+     Applied to the page wrapper, and fixed so it doesn't scroll away. */
+  .portal-citizen::after,
+  .portal-vendor::after,
+  .portal-admin::after {
+    content: "";
+    @apply pointer-events-none fixed inset-x-0 top-0 h-[60vh] -z-10;
+  }
+  .portal-citizen::after {
+    background: radial-gradient(1200px 560px at 50% -10%, rgba(16, 185, 129, 0.34), transparent 62%);
+  }
+  .portal-vendor::after {
+    background: radial-gradient(1200px 560px at 50% -10%, rgba(6, 182, 212, 0.32), transparent 62%);
+  }
+  .portal-admin::after {
+    background: radial-gradient(1200px 560px at 50% -10%, rgba(124, 106, 247, 0.30), transparent 62%);
+  }
+
+  /* Card with a gradient hairline along the top edge. Use for the primary
+     panel on a page so the eye has somewhere to land first. */
+  .card-accented {
+    @apply relative bg-white rounded-card shadow-card overflow-hidden;
+  }
+  .card-accented::before {
+    content: '';
+    @apply absolute inset-x-0 top-0 h-1 bg-mesh-brand;
+  }
+
+
+  /* Standard admin table — saves repeating the same classes on five pages. */
+  .table-base {
+    @apply w-full border-collapse text-sm;
+  }
+  .table-base thead th {
+    @apply bg-surface-soft px-4 py-3 text-left text-xs font-semibold
+           uppercase tracking-wide text-ink-400 border-b border-surface-border;
+  }
+  .table-base tbody td {
+    @apply px-4 py-3 text-ink-700 border-b border-surface-border;
+  }
+  .table-base tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table-base tbody tr:hover {
+    @apply bg-surface-soft;
+  }
+}
+
+/* Refined scrollbars — slate, to match the cooler neutrals. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Respect users who ask their OS to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
